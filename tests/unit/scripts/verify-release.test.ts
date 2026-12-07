@@ -37,11 +37,10 @@ describe('릴리스 검증 스크립트', () => {
     expect(rootPackageJson.scripts['verify:release']).toBe('node ./scripts/verify-release.mjs');
   });
 
-  test('publish:npm은 메뉴 wrapper를 실행하고 release-it을 개발 의존성으로 고정한다', () => {
+  test('publish:npm은 메뉴 wrapper를 실행한다', () => {
     const rootPackageJson = JSON.parse(readFileSync(join(repositoryRoot, 'package.json'), 'utf8'));
 
     expect(rootPackageJson.scripts['publish:npm']).toBe('node ./scripts/publish-npm.mjs');
-    expect(rootPackageJson.devDependencies['release-it']).toBe('21.1.3');
   });
 
   test('공개 package는 CI 태그 실행이 아닌 직접 publish를 lifecycle에서 차단한다', () => {

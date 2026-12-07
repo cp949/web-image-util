@@ -54,7 +54,7 @@
     "es-check": "^9.9.1",
     "jest-image-snapshot": "^6.5.2",
     "jsdom": "^31.0.1",
-    "oxc-parser": "0.161.0",
+    "oxc-parser": "0.162.0",
     "playwright": "^1.65.2",
     "ts-node": "^10.9.2",
     "tsdown": "0.23.8",
