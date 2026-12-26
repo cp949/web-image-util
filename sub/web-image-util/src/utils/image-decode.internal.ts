@@ -84,7 +84,7 @@ export function resetImageDecodeAdapter(): void {
 /** `src` 할당 전에 설정해야 실제로 반영되는 속성들이다. */
 function applyDecodeAttributes(img: HTMLImageElement, options: ImageDecodeOptions): void {
   if (options.crossOrigin) {
-    img.crossOrigin = options.crossOrigin;
+    img.setAttribute('crossorigin', options.crossOrigin);
   }
   if (options.decoding) {
     img.decoding = options.decoding;
