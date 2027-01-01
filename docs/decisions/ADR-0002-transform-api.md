@@ -11,9 +11,9 @@ Accepted
 
 ## 결정
 
-1. `processImage(source).transform({ crop, flip, rotate })` — 체인당 1회, `resize()` 앞에서만 호출 가능하다. 렌더 파이프라인 계층이 이 제약을 가드한다.
+1. `processImage(source).transform({ crop, flip, rotate })` — 체인당 1회, `resize()` 앞에서만 호출 가능하다. 렌더 파이프라인 계층이 이 제약을 런타임에 가드하며 위반은 `OPTION_INVALID`다.
 2. 연산 순서는 crop → flip → rotate → resize로 고정한다. 옵션 객체 작성 순서와 무관하다.
-3. crop 좌표는 원본 픽셀 기준(`getImageDimensions()` 보고값)이다. 원본을 벗어나도 되며 밖은 투명 처리한다.
+3. crop 좌표는 원본 픽셀 기준(`getImageDimensions()` 보고값)이며 정수로 반올림한다. 원본을 벗어나도 되며 밖은 투명 처리한다. 원본과 겹치는 영역이 전혀 없으면 출력 시점에 `INVALID_DIMENSIONS`다. 유한수가 아니거나 반올림 후 크기가 0 이하인 crop은 호출 시점에 `INVALID_DIMENSIONS`다. `flip`/`rotate` 값 오류는 `OPTION_INVALID`다. 출력 시점 오류는 `toBlob()`/`toDataURL()`/`toFile()`에는 그대로 전달되고, 그 외 출력 메서드는 `OUTPUT_FAILED`로 감싸며 원인을 `cause`에 보존한다.
 4. `rotate: number | { degrees; expand?: boolean }`, `expand` 기본값 `true`. `false`면 입력 프레임을 유지하고 모서리가 잘린다.
 5. `transform()`에는 `background` 옵션이 없다. 배경 지정은 `box()`(ADR-0003) 하나로 통일한다.
 6. crop/flip/rotate 기하를 변환 행렬로 합성해 최종 `drawImage()` 1회로 렌더한다. 중간 Canvas는 생성하지 않는다.
