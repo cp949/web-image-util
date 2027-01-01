@@ -12,7 +12,7 @@
 | `sub/web-image-util/src/svg-sanitizer/` | DOMPurify 기반 SVG strict 정화 |
 | `sub/web-image-util/tests/` | 라이브러리 단위, 통합, 계약, 보안, 브라우저 테스트 |
 | `tests/unit/scripts/` | 루트 운영 스크립트 테스트 |
-| `apps/demo/` | Vite + React 기반 학습용 데모 앱 (큐레이션된 6개 데모) |
+| `apps/demo/` | Vite + React 기반 학습용 데모 앱 (큐레이션된 18개 데모) |
 
 ## 명령어
 
@@ -36,7 +36,7 @@
 
 - 런타임 타겟은 브라우저입니다. Node 전용 API는 라이브러리 런타임 경로에 추가하지 않습니다.
 - TypeScript strict를 유지합니다.
-- 린트와 포맷은 Biome가 담당합니다. ESLint/Prettier 설정을 추가하지 않습니다.
+- 린트는 oxlint, 포맷은 oxfmt가 담당합니다. ESLint/Prettier 설정을 추가하지 않습니다.
 - 소스 주석과 테스트 제목은 한국어로 작성합니다.
 - 모듈 최상위에서 전역 패치, 자동 등록, 네트워크 호출 같은 부수효과를 만들지 않습니다.
 - 내부 에러는 `ImageProcessError` 또는 에러 헬퍼를 통해 코드 기반으로 다룹니다.
@@ -55,10 +55,10 @@ plugin/adapter가 아닙니다.
 - strict sanitizer는 DOMPurify 결과 위에 라이브러리 강제 정책을 후처리로 적용합니다. DOMPurify 버전 변화는 정제 결과에 영향을 줄 수 있으므로 이 패키지의 검증 범위에 포함합니다.
 - 기본 SVG 처리 경로는 lightweight이며, strict 경로에서만 DOMPurify 기반 서브패스를 동적으로 로드합니다. 번들 크기 최적화와 dependency 소유권은 별개입니다.
 
-### Node 24.15 이상 및 jsdom 30
+### Node 24.15 이상 및 jsdom 31
 
 - 저장소의 Node 최소 버전은 `24.15.0`입니다. 개발자 환경에서는 Node `24.20.x` 이상을 사용할 수 있습니다.
-- `jsdom@30.0.1`을 사용하므로 Node 24.15 이상 환경에서 jsdom+canvas 이미지 처리와 format detection 회귀를 검증합니다.
+- `jsdom@31.x`를 사용하므로 Node 24.15 이상 환경에서 jsdom + `@napi-rs/canvas` 이미지 처리와 format detection 회귀를 검증합니다.
 - Node 24.15 기준 CI 검증은 `pnpm verify:ci`로 수행합니다.
 
 ## 테스트 기준

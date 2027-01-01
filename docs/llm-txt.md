@@ -12,7 +12,7 @@ pnpm build
 
 생성 스크립트는 아래 입력을 기준으로 `sub/web-image-util/llm.txt`를 갱신한다.
 
-- `sub/web-image-util/dist/*.d.ts`
+- `sub/web-image-util/dist/**/*.d.ts`
 - `sub/web-image-util/README.md`
 
 API 시그니처는 declaration 파일을 기준으로 추출한다. README는 설명 보조 입력으로만 사용한다.
@@ -21,14 +21,16 @@ API 시그니처는 declaration 파일을 기준으로 추출한다. README는 �
 
 공개 API, README, 유틸리티 export, 패키지 export 구성이 바뀌면 `llm.txt`도 최신 상태인지 확인한다.
 
+`llm.txt`는 gitignore 대상이라 `git diff`에 나타나지 않는다. 빌드 뒤 파일을 직접 연다.
+
 ```bash
 pnpm build
-git diff -- sub/web-image-util/llm.txt
+less sub/web-image-util/llm.txt
 ```
 
-`llm.txt`가 변경되었다면 다음을 확인한다.
+다음을 확인한다.
 
-- 새 공개 API가 누락되지 않았는가
+- 새 공개 API가 누락되지 않았는가 (수록 심볼은 `generate-llm-txt.mjs`의 `keySymbols` 목록이다. 새 API는 목록에 추가한다)
 - 제거되었거나 비공개인 API가 남아 있지 않은가
 - 설명이 현재 README와 어긋나지 않는가
 - 출력이 같은 입력에 대해 안정적으로 재생성되는가

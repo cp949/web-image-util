@@ -6,7 +6,7 @@
 
 `processImage()`는 입력 소스를 브라우저에서 렌더링 가능한 이미지 요소로 변환한 뒤, `ImageProcessor` 체이닝 API를 반환합니다. 문자열, URL, Blob/File, ArrayBuffer 계열 입력은 먼저 소스 타입을 판정하고, SVG 입력은 MIME과 내용 스니핑을 함께 확인한 다음 브라우저 렌더링에 맞게 정규화합니다.
 
-체이닝 단계에서는 `transform()`, `resize()`, `blur()` 같은 연산을 즉시 Canvas에 그리지 않고 누적만 합니다. `ImageProcessor`는 타입 상태 전이와 위임만 남긴 얇은 축적기이고, 연산은 `OutputPipeline`(`src/core/output-pipeline.internal.ts`)이 생성 시점부터 보유한 `LazyRenderPipeline`에 직접 쌓입니다. resize 1회 불변식의 런타임 가드와 설정 검증(`validateResizeConfig`)은 `LazyRenderPipeline.addResize` 한 곳이 소유하며, transform 1회·resize 앞 불변식과 설정 검증(`validateTransformOptions`)은 `LazyRenderPipeline.addTransform`이 같은 방식으로 소유하며, shortcut의 scale/exactWidth 계열도 별도 통로 없이 공개 `resize()` 설정(`fit: 'scale'`, 단일 축 `fit: 'fill'`)으로 합류합니다. 출력 경로 전체(소스 정규화, 포맷/품질 기본값, 인코딩, pool 반환, Result 래핑)는 `OutputPipeline`이 담당합니다. 최종 출력 메서드(`toBlob()`, `toDataURL()`, `toFile()`, `toCanvas()`)가 호출되면 `single-renderer`의 분석기(`analyzeAllOperations`)가 누적 연산을 최종 레이아웃으로 계산하고(transform 기하는 배열 위치와 무관하게 가장 먼저 `computeTransformGeometry()`로 해석해 프레임 크기를 resize의 원본 크기로 넘기고, fit 모드 계산은 `calculateFinalLayout()` 활용 — scale·단일 축 fill의 원본 크기 해석도 이 시점), 렌더러(`renderLayout`)가 레이아웃 검증·품질 설정·배경색·필터를 적용해 한 번의 `drawImage()`로 렌더링합니다. 결과 canvas는 `CanvasLease`로 반환됩니다.
+체이닝 단계에서는 `transform()`, `resize()`, `blur()` 같은 연산을 즉시 Canvas에 그리지 않고 누적만 합니다. `ImageProcessor`는 위임만 남긴 얇은 축적기이고, 연산은 `OutputPipeline`(`src/core/output-pipeline.internal.ts`)이 생성 시점부터 보유한 `LazyRenderPipeline`에 직접 쌓입니다. resize 1회 불변식의 런타임 가드와 설정 검증(`validateResizeConfig`)은 `LazyRenderPipeline.addResize` 한 곳이 소유하며, transform 1회·resize 앞 불변식과 설정 검증(`validateTransformOptions`)은 `LazyRenderPipeline.addTransform`이 같은 방식으로 소유하며, shortcut의 scale/exactWidth 계열도 별도 통로 없이 공개 `resize()` 설정(`fit: 'scale'`, 단일 축 `fit: 'fill'`)으로 합류합니다. 출력 경로 전체(소스 정규화, 포맷/품질 기본값, 인코딩, pool 반환, Result 래핑)는 `OutputPipeline`이 담당합니다. 최종 출력 메서드(`toBlob()`, `toDataURL()`, `toFile()`, `toCanvas()`)가 호출되면 `single-renderer`의 분석기(`analyzeAllOperations`)가 누적 연산을 최종 레이아웃으로 계산하고(transform 기하는 배열 위치와 무관하게 가장 먼저 `computeTransformGeometry()`로 해석해 프레임 크기를 resize의 원본 크기로 넘기고, fit 모드 계산은 `calculateFinalLayout()` 활용 — scale·단일 축 fill의 원본 크기 해석도 이 시점), 렌더러(`renderLayout`)가 레이아웃 검증·품질 설정·배경색·필터를 적용해 한 번의 `drawImage()`로 렌더링합니다. 결과 canvas는 `CanvasLease`로 반환됩니다.
 
 ## 핵심 흐름
 
@@ -53,7 +53,7 @@
 
 | 파일 | 역할 |
 | --- | --- |
-| `src/processor.ts` | `processImage()` 팩토리와 `ImageProcessor` 체이닝 API — 연산 축적과 타입 상태 전이만 담당하는 얇은 축적기 |
+| `src/processor.ts` | `processImage()` 팩토리와 `ImageProcessor` 체이닝 API — 연산 축적과 위임만 담당하는 얇은 축적기 |
 | `src/core/output-pipeline.internal.ts` | 출력 경로 deep module — 소스 정규화, 파이프라인 구성·누적 연산 재생, resize 1회 런타임 가드, 포맷/품질 기본값, 인코딩, `CanvasLease` consume/detach, Result 래핑 |
 | `src/core/source-converter/index.ts` | `convertToImageElement` 오케스트레이션 |
 | `src/core/source-converter/detect.internal.ts` | 공유 소스 facts를 내부 로더 verdict(`SourceType`)로 투영. **내부 라우팅 정책**(`hasInternalSvgMetadataHint` — MIME·파일명 중 하나라도 SVG면 보수적으로 SVG 경로)을 소유하며 Blob URL 로더도 이 술어를 쓴다 |
@@ -85,7 +85,7 @@
 | `src/core/box-calculator.internal.ts` | box 기하 계산 — 바깥 상자 크기, radius CSS 겹침 축소 알고리즘, content clip/border stroke 사각형·반지름. 순수 함수 |
 | `src/types/box-config.ts` | `BoxOptions` 공개 타입, 호출 시점 검증(`validateBoxOptions`, 스크래치 canvas 기반 색 유효성 검사 포함), 기본값 정규화(`normalizeBoxOptions`) |
 | `src/types/transform-config.ts` | `TransformOptions` 공개 타입, 호출 시점 검증(`validateTransformOptions`), 축약형·기본값 정규화(`normalizeTransformOptions`) |
-| `src/filters/plugin-system.ts` | 필터 플러그인 레지스트리·실행 — `registerFilter`/`applyFilter`/`applyFilterChain`/`validateFilterChain`. `/advanced`·`/filters`(재노출) 전용, 메인 체이닝 파이프라인과는 별개 시스템 |
+| `src/filters/plugin-system.ts` | 필터 플러그인 레지스트리·실행 — `registerFilter`/`applyFilter`/`applyFilterChain`/`validateFilterChain`. 레지스트리 함수는 `/advanced`만 재노출한다(`/filters`는 기본 플러그인과 `registerDefaultFilters`/`initializeFilterSystem`만 노출). 메인 체이닝 파이프라인과는 별개 시스템 |
 | `src/filters/filter-param-validation.internal.ts` | `validateNumberInRange()` — blur/color/effect 12개 plugin의 validate() 숫자 범위 검증 단일 소유. `GrayscaleFilterPlugin`/`InvertFilterPlugin`(파라미터 없음)과 `advanced-index.ts`의 `createFilterPlugin()`(임의 TParams를 받는 범용 factory)은 대상 밖 |
 | `src/filters/plugins/blur-plugins.ts` | `BlurFilterPlugin`(`name: 'blur'`)·`SharpenFilterPlugin`·`EmbossFilterPlugin`·`EdgeDetectionFilterPlugin` — 2-pass Gaussian 컨볼루션 등 픽셀 단위 구현. 체이닝 API의 `blur()`(CSS `ctx.filter`, 위 `single-renderer.internal.ts` 행)와 이름만 같고 서로 무관하다 |
 | `src/base/high-res-detector.internal.ts` | 이미지 크기 분석(`analyzeImage`)과 고해상도 처리 진입 게이트(`shouldUseHighResolutionPath`) 단일 소유 — `HighResolutionProcessor`가 이 게이트를 쓴다(유일한 진입점). `HighResolutionProcessor` 커스텀 픽셀 임계값은 유지한다. 전략 선택 정책(4개 티어 전부·임계값 전부·canvas 크기 가드)은 `src/base/strategy-policy.internal.ts`가 단일 소유 — 이 파일은 `ProcessingStrategy` 재노출과 `selectBalancedStrategy()` 호출만 담당한다. Canvas 최대 안전 치수 사실(UA sniffing·fallback)은 `browser-capabilities/canvas-limits.internal.ts`가 단일 소유 — `getMaxSafeDimension()`은 그 값을 재노출만 한다 |
@@ -144,7 +144,7 @@
 - `src/core/source-converter/options.internal.ts` — `DEFAULT_FETCH_TIMEOUT_MS`, `DEFAULT_ALLOWED_PROTOCOLS`
 - `src/core/source-converter/url/policy.internal.ts` — `checkAllowedProtocol()`, `hasExplicitUrlScheme()`, `isProtocolRelativeUrl()`, `isAbortLikeError()`, `normalizePolicyUrl()`
 - `src/core/source-converter/url/fetch-guards.internal.ts` — 원격 본문 가드의 단일 소유 모듈
-  - `createFetchAbortHandle()` — timeout + AbortSignal 합성. `AbortSignal.timeout`/`AbortSignal.any`를 우선 쓰고, 없으면 수동 타이머·리스너로 폴백하며 `dispose()`가 둘 다 정리한다.
+  - `createFetchAbortHandle()` — timeout + AbortSignal 합성. 타임아웃은 항상 `setTimeout` + `AbortController`로 구현하고(`AbortSignal.timeout` 미사용), 신호가 둘 이상이면 `AbortSignal.any`를 우선 쓰며 없으면 리스너로 폴백한다. `dispose()`가 타이머와 리스너를 정리한다.
   - `assertDeclaredSizeWithinLimit()` / `checkResponseSize()` — Content-Length 기반 byte cap 사전 검증. 초과가 확인되면 본문 스트림을 취소한 뒤 오류를 던진다.
   - `readGuardedResponseStream()` — 본문 스트림 누적 byte cap 강제. 초과 시 reader를 취소하며, 취소 실패는 삼켜 byte cap 오류 코드를 보존한다.
   - `readWholeBody()` — 스트림이 없는 응답의 전체 읽기와 실패 래핑.

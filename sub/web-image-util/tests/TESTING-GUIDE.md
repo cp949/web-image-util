@@ -9,7 +9,10 @@
 - `tests/security/**`: SVG 정화, 원격 입력 제한, fail-closed 정책처럼 보안 요구사항을 검증한다.
 - `tests/browser/**`: 실제 브라우저 렌더링, MIME fallback, 이미지 디코딩, 픽셀 샘플처럼 Node mock이 보장하지 않는 동작을 검증한다.
 - `tests/integration/**`: 여러 공개 API가 함께 연결되는 사용자 흐름을 검증한다.
-- `tests/performance/**`: 시간/메모리 예산을 다루는 회귀 방지 테스트를 둔다.
+- `tests/shortcut/**`: `imageShortcut()` API의 동작과 타입을 검증한다.
+- `tests/jsdom-limits/**`: jsdom 환경의 알려진 제약을 회귀 테스트로 고정한다.
+- `tests/types/**`: 테스트용 타입 선언(`.d.ts`)을 둔다.
+- `tests/utils/**`: 공용 fixture와 helper를 둔다.
 
 루트 `tests/**`는 릴리스/검증 스크립트 같은 모노레포 운영 코드에만 사용하고, 라이브러리 동작 테스트는 `sub/web-image-util/tests/**`에 둔다.
 
@@ -111,7 +114,7 @@ jsdom은 실제 브라우저를 완벽하게 대체하는 환경이 아니다. D
 
 ## 알려진 jsdom 제약
 
-jsdom 29 환경에서 다음 동작은 지원되지 않거나 표준과 다르게 끝난다. 해당 단정이 필요한 테스트는 `tests/browser/**`로 옮긴다.
+jsdom 31 환경에서 다음 동작은 지원되지 않거나 표준과 다르게 끝난다. 해당 단정이 필요한 테스트는 `tests/browser/**`로 옮긴다.
 
 - `URL.createObjectURL(blob)` + `HTMLImageElement` 로드: jsdom 자체에는 `URL.createObjectURL`이 없다. vitest 환경에서는 Node 전역 구현이 노출되지만 결과 URL이 `blob:nodedata:` 스킴이라 jsdom resource loader가 해석하지 못해 `img.onerror`가 즉시 발생한다. Blob → Object URL → Image 로드 자체가 동작하지 않는다.
 - layout/rendering: jsdom은 실제 레이아웃과 렌더링을 하지 않는다. `getBoundingClientRect()`, `offsetTop`, `offsetWidth` 같은 값은 실제 브라우저 배치 결과로 보지 않는다.

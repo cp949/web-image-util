@@ -63,7 +63,7 @@ SVG sanitizer 옵션별 보안 범위는 [SVG-SECURITY.md](SVG-SECURITY.md)에 �
 
 - `sub/web-image-util/`: 메인 라이브러리 패키지
 - `sub/typescript-config/`: 공용 TypeScript 설정
-- `apps/demo/`: 라이브러리 학습용 데모 앱 (Vite + React + MUI). 큐레이션된 6개 데모.
+- `apps/demo/`: 라이브러리 학습용 데모 앱 (Vite + React + MUI). 큐레이션된 18개 데모.
 
 ## 데모 앱
 
@@ -72,7 +72,7 @@ SVG sanitizer 옵션별 보안 범위는 [SVG-SECURITY.md](SVG-SECURITY.md)에 �
 ```bash
 pnpm install
 pnpm build            # 라이브러리 1회 빌드 (workspace:* 링크 활성화)
-pnpm dev:demo         # http://localhost:5173 에서 6개 데모 열람
+pnpm dev:demo         # http://localhost:5173 에서 18개 데모 열람
 ```
 
 각 데모 파일(`apps/demo/src/demos/*.ts`)은 순수 라이브러리 호출만 담고 있으며, 화면에 표시되는 코드 = 실제 실행되는 코드입니다(Vite `?raw` 임포트로 소스 진실성 보장).
@@ -96,7 +96,7 @@ pnpm dev:demo         # http://localhost:5173 에서 6개 데모 열람
 | 릴리스 검증               | `pnpm verify:release`               |
 | 릴리스(버전 태그 push)    | `pnpm publish:npm`                  |
 
-`pnpm test:scripts`는 루트 운영 스크립트 테스트를 실행합니다. 루트 스크립트 테스트는 `tests/unit/scripts/**`에 두고, 패키지 라이브러리 테스트는 `sub/web-image-util/tests/**`에서 관리합니다. `pnpm verify:ci`는 `test:scripts`를 먼저 실행한 뒤 Turbo 기반 타입체크, lint, format 검사, Node 테스트, 계약 테스트를 실행합니다.
+`pnpm test:scripts`는 루트 운영 스크립트 테스트를 실행합니다. 루트 스크립트 테스트는 `tests/unit/scripts/**`에 두고, 패키지 라이브러리 테스트는 `sub/web-image-util/tests/**`에서 관리합니다. `pnpm verify:ci`는 `test:scripts`를 먼저 실행한 뒤 Turbo 기반 타입체크, lint, format 검사, Node 테스트, 계약 테스트, 브라우저 타깃 문법 검사, 런타임 API 호환성 감사를 실행하고 마지막에 데모 앱을 빌드합니다.
 
 ## 배포
 
@@ -106,7 +106,7 @@ npm publish는 `v*` 태그 push에서 GitHub Actions(`.github/workflows/release.
 pnpm publish:npm
 ```
 
-인자가 없으면 메뉴가 표시됩니다. 메뉴는 패키지 빌드, 릴리스 전체 검증, dry-run, 릴리스(버전 bump·tag push), registry 상태 확인을 제공합니다.
+인자가 없으면 메뉴가 표시됩니다. 메뉴는 패키지 빌드, 릴리스 전체 검증, dry-run, 릴리스(버전 bump·tag push), registry 상태 새로고침, 배포 결과 확인을 제공합니다.
 
 비대화식 실행은 다음과 같습니다.
 
@@ -127,7 +127,7 @@ pnpm publish:npm --publish --confirm-publish
 - [릴리스 체크리스트](docs/release-checklist.md)
 - [llm.txt 운영 가이드](docs/llm-txt.md)
 - [설계 결정 기록](docs/design/README.md)
-- [프로젝트 가이드](CLAUDE.md)
+- [아키텍처](docs/architecture.md)
 
 ## 라이선스
 

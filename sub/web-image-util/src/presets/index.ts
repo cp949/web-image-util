@@ -99,7 +99,7 @@ function buildPositionedResize(
  *
  * // Display file size savings
  * productThumbs.forEach(result => {
- *   console.log(`Generated ${result.format} thumbnail: ${result.size} bytes`);
+ *   console.log(`Generated ${result.format} thumbnail: ${result.blob.size} bytes`);
  * });
  * ```
  *

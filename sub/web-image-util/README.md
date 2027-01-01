@@ -143,7 +143,7 @@ await imageShortcut(source)
 await imageShortcut(source).scale(0.5).toDataURL();
 ```
 
-`coverBox`/`containBox` 옵션은 `withoutEnlargement`, `position`을 지원합니다. 여백·배경은 `box()`로 추가하세요.
+`coverBox` 옵션은 `position`을, `containBox` 옵션은 `withoutEnlargement`와 `position`을 지원합니다. 여백·배경은 `box()`로 추가하세요.
 
 ## 변환 (crop / flip / rotate)
 
@@ -316,10 +316,10 @@ await processImage('<svg width="100" height="100">...</svg>').resize({ fit: 'fil
 
 | 출력 메서드                   | 반환                                                    | 용도                 |
 | ----------------------------- | ------------------------------------------------------- | -------------------- |
-| `.toBlob(options?)`           | `{ blob, width, height, format, size, processingTime }` | 업로드, FormData     |
+| `.toBlob(options?)`           | `{ blob, width, height, format, processingTime }` | 업로드, FormData     |
 | `.toDataURL(options?)`        | `{ dataURL, ... }`                                      | `<img>` src          |
 | `.toFile(filename, options?)` | `{ file, ... }`                                         | 파일명이 필요한 출력 |
-| `.toCanvas()`                 | `HTMLCanvasElement`                                     | 추가 Canvas 드로잉   |
+| `.toCanvas()`                 | `{ canvas, width, height, processingTime }`             | 추가 Canvas 드로잉   |
 
 ```typescript
 const result = await processImage(source)
@@ -331,7 +331,7 @@ formData.append('image', result.blob);
 await fetch('/upload', { method: 'POST', body: formData });
 ```
 
-출력 옵션은 `{ format?: 'jpeg' | 'png' | 'webp' | 'avif', quality?: number }`입니다. `.toCanvas()` 결과는 호출자 소유이며 Canvas Pool에 자동 반환되지 않습니다.
+출력 옵션은 `{ format?: 'jpeg' | 'jpg' | 'png' | 'webp' | 'avif', quality?: number, fallbackFormat?: 'jpeg' | 'jpg' | 'png' | 'webp' | 'avif' }`입니다. `format`을 생략하면 WebP(미지원 브라우저는 PNG)로 출력하고, `fallbackFormat`(기본 `'png'`)은 요청 포맷 인코딩이 실패할 때 씁니다. 결과의 바이트 크기는 `blob.size`로 읽습니다. `.toCanvas()` 결과는 호출자 소유이며 Canvas Pool에 자동 반환되지 않습니다.
 
 ### 픽셀 예산 (maxInputPixels / maxOutputPixels)
 
@@ -539,7 +539,7 @@ try {
 
 ## 브라우저 지원
 
-빌드 타깃은 Chrome 75 이상입니다(best-effort). jsdom 기반 단위 테스트를 매 CI에서 실행하고, 최신 Chromium 브라우저 스모크(`test:browser`)는 로컬/수동으로 실행합니다. Chrome 75~82는 Playwright 자동화 한계로 자동 실행 검증 수단이 없고, Chrome 83은 필요할 때 수동으로 추가 검증할 수 있습니다(기본 실행 안 됨). 자세한 내용은 [ADR-0001](https://github.com/cp949/web-image-util/blob/main/docs/decisions/ADR-0001-browser-floor-chrome75.md)을 참고하세요.
+빌드 타깃은 Chrome 75 이상입니다(best-effort). jsdom 기반 단위 테스트와 최신 Chromium 브라우저 스모크(`test:browser`)를 CI와 릴리스 검증에서 실행합니다. Chrome 75~82는 Playwright 자동화 한계로 자동 실행 검증 수단이 없고, Chrome 83은 필요할 때 수동으로 추가 검증할 수 있습니다(기본 실행 안 됨). 자세한 내용은 [ADR-0001](https://github.com/cp949/web-image-util/blob/main/docs/decisions/ADR-0001-browser-floor-chrome75.md)을 참고하세요.
 
 ```typescript
 import { detectBrowserCapabilities } from '@cp949/web-image-util';

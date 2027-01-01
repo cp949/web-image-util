@@ -21,20 +21,23 @@ pnpm --filter @cp949/web-image-util test:coverage
 | 표면 | 항목 | 보장되는 행동 | 기존 테스트 | 비고 |
 | --- | --- | --- | --- | --- |
 | `index.ts` | `processImage(src, options?)` | `ImageSource` → `ImageProcessor` 체이닝 인스턴스 (resize/blur/출력 메서드 노출) | 있음 | `tests/unit/processor/processor-resize/chaining-jsdom.test.ts`, `tests/contract/runtime-contract.test.ts` |
-| `index.ts` | `processImage().resize(config)` | `ResizeConfig` 누적 후 후속 체이닝 가능, 두 번째 호출 시 타입/런타임 에러 | 있음 | `tests/unit/processor/processor-resize/fit-modes-jsdom.test.ts`, `multiple-resize-guard-jsdom.test.ts` |
+| `index.ts` | `processImage().resize(config)` | `ResizeConfig` 누적 후 후속 체이닝 가능, 두 번째 호출 시 런타임 에러 | 있음 | `tests/unit/processor/processor-resize/fit-modes-jsdom.test.ts`, `multiple-resize-guard-jsdom.test.ts` |
+| `index.ts` | `processImage().transform(options)` | crop → flip → rotate 누적, 한 번만, `resize()` 앞에서만 | 있음 | `tests/unit/processor/processor-transform/transform-chain-jsdom.test.ts` |
+| `index.ts` | `processImage().box(options)` | padding/background/radius/border를 가장 바깥에 적용, 한 번만 | 있음 | `tests/unit/processor/processor-box/box-chain-jsdom.test.ts` |
 | `index.ts` | `processImage().blur(radius?, options?)` | 블러 효과 누적 후 후속 체이닝 가능 | 있음 | `tests/unit/processor/processor-resize/blur-output-jsdom.test.ts` (출력까지 행동 검증·다중 누적·radius 경계값), `chaining-jsdom.test.ts` |
 | `index.ts` | `processImage().resize().toBlob(format?, quality?)` | 입력 src + ResizeConfig → 지정 포맷 MIME Blob (포맷 미지정 시 추론, AVIF 미지원 시 fallback) | 있음 | `tests/unit/processor/processor-resize/output-formats-jsdom.test.ts` |
 | `index.ts` | `processImage().resize().toDataURL(format?, quality?)` | 입력 src + ResizeConfig → 지정 포맷 Data URL 문자열 | 있음 | `tests/unit/processor/processor-resize/output-formats-jsdom.test.ts` |
 | `index.ts` | `processImage().resize().toFile(filename, format?, quality?)` | 입력 src + ResizeConfig → 지정 파일명/MIME의 `File` 객체 (파일명 확장자는 명시 포맷에 맞춰 정규화) | 있음 | `tests/unit/processor/processor-resize/to-file-jsdom.test.ts` (파일명 포맷 추론·명시 옵션 우선·quality 전달) |
 | `index.ts` | `processImage().resize().toCanvas()` | 입력 src + ResizeConfig → 사용자 소유 `HTMLCanvasElement` (풀에 반환 안 함) | 있음 | `tests/unit/processor/processor-resize/output-formats-jsdom.test.ts` |
 | `index.ts` | `processImage().resize().toCanvasDetailed()` | 입력 src + ResizeConfig → Canvas + 메타데이터 객체 (풀에 반환 안 함) | 있음 | `tests/unit/processor/processor-resize/to-canvas-detailed-jsdom.test.ts` (메타데이터·풀 미반환·`toCanvas()` 동치) |
+| `index.ts` | `processImage().toArrayBuffer()` | PNG 출력 경로를 거쳐 `ArrayBuffer` 반환 | 있음 | `tests/unit/processor/to-array-buffer-error.test.ts` |
 | `index.ts` | `processImage().toElement()` | 출력 Blob을 `HTMLImageElement`로 디코드 (object URL 정리 포함) | 있음 | `tests/unit/processor/to-element-output-jsdom.test.ts` (정상 경로 반환 형태·`createObjectURL` 호출 계약·체이닝 도달성), `to-element-cleanup.test.ts` (cleanup 검증) |
 | `index.ts` | `unsafe_processImage(src, options?)` | strict sanitize 없이 동일 체이닝 API 반환 (위험 신뢰 입력 전용) | 있음 | `tests/unit/processor/unsafe-process-image/error-handling-jsdom.test.ts`, `export-contract.test.ts` |
 | `index.ts` | `ImageProcessor` (클래스 export) | 직접 인스턴스화 또는 타입 참조 진입점 | 있음 | `tests/unit/processor/image-processor-class-jsdom.test.ts` |
 | `index.ts` | `createThumbnail(src, options)` | src + 크기/포맷/품질 → cover/contain fit의 썸네일 Blob (포맷 미지정 시 WebP→JPEG fallback) | 있음 | `tests/unit/presets/presets-jsdom.test.ts` |
 | `index.ts` | `createAvatar(src, options?)` | src + size → 정사각형 PNG/WebP 아바타 Blob (기본 64px, 투명 배경) | 있음 | `tests/unit/presets/presets-jsdom.test.ts` |
 | `index.ts` | `createSocialImage(src, options)` | src + 플랫폼 또는 customSize → 플랫폼 권장 크기 Blob (contain fit, 기본 JPEG) | 있음 | `tests/unit/presets/presets-jsdom.test.ts` |
-| `index.ts` | `imageShortcut(src, options?).*` | exactSize/maxWidth/maxHeight/minWidth/minHeight/exactWidth/exactHeight/scale/scaleX/scaleY/scaleXY → 해당 ResizeConfig 적용 후 체이닝 반환 | 있음 | `tests/shortcut/shortcut-integration.test.ts`, `shortcut-types.test.ts` |
+| `index.ts` | `imageShortcut(src, options?).*` | coverBox/containBox/exactSize/maxWidth/maxHeight/maxSize/minWidth/minHeight/minSize/clampSize/exactWidth/exactHeight/scale/scaleX/scaleY/scaleXY → 해당 ResizeConfig 적용 후 체이닝 반환 | 있음 | `tests/shortcut/shortcut-integration.test.ts`, `shortcut-types.test.ts` |
 | `index.ts` | `analyzeSvgComplexity(svg)` | SVG 문자열 → 복잡도 메트릭 객체 (노드 수, 깊이, 그라디언트 등) | 있음 | `tests/unit/core/svg-complexity-analyzer.test.ts` |
 | `index.ts` | `enhanceSvgForBrowser(svg, options?)` / `enhanceBrowserCompatibility(svg)` | SVG 문자열 → 브라우저 호환성 보강된 SVG + 리포트 | 있음 | `tests/unit/utils/svg-compatibility.test.ts` |
 | `index.ts` | `extractSvgDimensions(svg)` | SVG 문자열 → `{ width, height }` 추론 결과 (viewBox/속성/스타일) | 있음 | `tests/unit/utils/svg-dimensions.test.ts` |
@@ -61,13 +64,13 @@ pnpm --filter @cp949/web-image-util test:coverage
 | `/advanced` | `registerFilter` / `applyFilter` / `applyFilterChain` / `validateFilterChain` / `getAvailableFilters` / `FilterCategory` | 필터 플러그인 등록/조회/적용 | 있음 | `tests/unit/filters/plugin-system-registry.test.ts`, `plugin-system-application.test.ts` |
 | `/advanced` | `createAdvancedThumbnail` / `optimizeForSocial` / `batchOptimize` (advanced-index convenience) | 묶음 시나리오용 편의 함수 | 부분 | `tests/unit/core/advanced-filter-initialization-jsdom.test.ts` (등록되지 않은 필터 거부 sad-path만) |
 | `/advanced` | `FormatDetector` / `FORMAT_MIME_MAP` | MIME ↔ 포맷 매핑 및 감지 | 있음 | `tests/unit/base/format-detector.test.ts` |
-| `/advanced` | `ImageErrorHandler` / `globalErrorHandler` / `withErrorHandling` / `createAndHandleError` / `createQuickError` / `getErrorStats` | 에러 통계 누적/래핑 | 있음 | `tests/unit/base/error-helpers.test.ts`, `tests/unit/base/error-handler.test.ts` |
+| `/advanced` | `composeImages(spec)` | layers/grid/collage spec → 호출자 소유 canvas | 있음 | `tests/unit/composition/compose.test.ts` |
+| `/advanced` | `createQuickError` | 코드 기반 `ImageProcessError` 생성 | 있음 | `tests/unit/base/error-helpers.test.ts` |
 | `/advanced` | `initializeFilterSystem()` | 호출 시 기본 필터(blur/color/effect) 모두 필터 레지스트리에 등록 | 있음 | `tests/unit/filters/filter-init.test.ts`, `tests/unit/core/advanced-filter-initialization-jsdom.test.ts` |
 | `/advanced` | `createFilterPlugin(config)` | 입력 config → 표준 `FilterPlugin` 객체 | 있음 | `tests/unit/filters/create-filter-plugin.test.ts` |
 | `/advanced` | `getAdvancedFeatureInfo()` | 환경 → 기능 가용성 정보 객체 | 있음 | `tests/unit/core/advanced-feature-info.test.ts` |
 | `/advanced` | `AllFilterPlugins` / `registerDefaultFilters` / `BlurFilterPlugins` / `ColorFilterPlugins` / `EffectFilterPlugins` | 카테고리별 기본 필터 플러그인 배열 export | 있음 | `tests/unit/filters/blur-plugins.test.ts`, `color-plugins.test.ts`, `effect-plugins.test.ts` |
 | `/presets` | `createThumbnail` / `createAvatar` / `createSocialImage` | (메인과 동일 — 서브패스 export) | 있음 | `tests/unit/presets/presets-jsdom.test.ts` |
-| `/utils` | (메인 `index.ts`와 동일 utility 집합) | 메인 export와 동일 동작 | 있음 | 메인 entry 행 참조 |
 | `/utils` | `inspectSvg(svg, options?)` | SVG 문자열 → `finding[]`/`recommendation[]` 진단 리포트 (부수효과 없음) | 있음 | `tests/unit/utils/inspect-svg.test.ts`, `inspect-svg-leakage.test.ts`, `inspect-svg-parse-boundary.test.ts`, `inspect-svg-analysis.test.ts` |
 | `/utils` | `inspectSvgSource(input, options?)` | SVG 후보 입력(문자열/Blob/URL) → source kind/finding 리포트 (기본 네트워크 차단) | 있음 | `tests/unit/utils/inspect-svg-source.test.ts`, `inspect-svg-source-fetch*.test.ts`, `inspect-svg-source-sniffing.test.ts` |
 | `/utils` | `prefixSvgIds(svg, prefix)` | SVG 문자열 → id 속성 및 같은 문서 fragment 참조에 prefix 적용된 결과 | 있음 | `tests/unit/utils/prefix-svg-ids-leakage.test.ts` |
@@ -82,12 +85,12 @@ pnpm --filter @cp949/web-image-util test:coverage
 | 영역 | 베이스라인 커버 | 추천 테스트 종류 | 의도 | 우선순위 |
 | --- | --- | --- | --- | --- |
 | `core/performance-utils.ts` 성능 프리셋 편의 함수 | 낮음 (stmt/func 공백 큼) | 행동 | advanced resize 프리셋 회귀 방지 | 높음 |
-| `core/source-converter/{index,loaders/string,svg/loader}.ts` 문자열/SVG 변환 잔여 경로 | 낮음 (loader 함수·분기 잔여) | 행동 | 입력 분류·SVG 로딩 회귀 방지 | 높음 |
-| `types/result-implementations.ts` 결과 객체 변환 잔여 경로 | 중간 (statement/function 잔여) | 행동 | 출력 객체 변환 회귀 방지 | 높음 |
-| `base/stepped-processor.ts` + `core/high-res-processor.ts` 고해상도/단계적 리사이즈 잔여 분기 | 중간 (전략·단계 계산 잔여) | 행동 | 고해상도 처리 회귀 방지 | 중간 |
-| `svg-sanitizer/{dompurify-instance,postprocess}.ts` strict sanitizer 환경·후처리 분기 | 중간 (branch 잔여) | 단위 | 정화 정책 회귀 방지 | 중간 |
-| `utils/image-inspection.ts` + `utils/image-info/{dimensions,format-detection}.ts` 이미지 메타/투명도 잔여 분기 | 중간 (branch/function 잔여) | 단위 | 판정 분기 보충 | 중간 |
-| `utils/data-url/percent.ts` + `utils/source-utils/{mime,path}.ts` 문자열 파서 경계 | 중간 (branch 잔여) | 단위 | 파싱 경계 보충 | 낮음 |
+| `core/source-converter/{index.ts,loaders/string.internal.ts,svg/loader.internal.ts}` 문자열/SVG 변환 잔여 경로 | 낮음 (loader 함수·분기 잔여) | 행동 | 입력 분류·SVG 로딩 회귀 방지 | 높음 |
+| `types/result-implementations.internal.ts` 결과 객체 변환 잔여 경로 | 중간 (statement/function 잔여) | 행동 | 출력 객체 변환 회귀 방지 | 높음 |
+| `base/stepped-processor.internal.ts` + `core/high-res-processor.ts` 고해상도/단계적 리사이즈 잔여 분기 | 중간 (전략·단계 계산 잔여) | 행동 | 고해상도 처리 회귀 방지 | 중간 |
+| `svg-sanitizer/{dompurify-instance,postprocess}.internal.ts` strict sanitizer 환경·후처리 분기 | 중간 (branch 잔여) | 단위 | 정화 정책 회귀 방지 | 중간 |
+| `utils/image-inspection.ts` + `utils/image-info/{dimensions,format-detection}.internal.ts` 이미지 메타/투명도 잔여 분기 | 중간 (branch/function 잔여) | 단위 | 판정 분기 보충 | 중간 |
+| `utils/data-url/percent.internal.ts` + `utils/source-utils/{mime,path}.internal.ts` 문자열 파서 경계 | 중간 (branch 잔여) | 단위 | 파싱 경계 보충 | 낮음 |
 | `core/smart-format.ts` 포맷 추천 edge case | 중간 (branch 잔여) | 단위 | 포맷 선택 회귀 방지 | 낮음 |
 | `utils/svg-compatibility/enhance.ts` SVG 호환성 보강 잔여 분기 | 중간 (stmt/line 잔여) | 단위 | SVG 보강 분기 보충 | 낮음 |
 

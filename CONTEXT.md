@@ -92,7 +92,7 @@ _Avoid_: 워터마크 렌더러, 그리기 헬퍼
 
 **일괄 (batch)**:
 여러 입력이나 누적된 연산을 한 묶음으로 모아 한 번에 실행하는 동작. 체이닝으로 쌓인 연산을 최종
-출력 시점에 단일 `drawImage()`로 실행하는 것과 `BatchResizer`·`batchSmartResize` 계열의 다중 이미지
+출력 시점에 단일 `drawImage()`로 실행하는 것과 `BatchResizer`·`batchOptimize()` 계열의 다중 이미지
 처리가 여기 속한다. 한국어 「배치」는 placement 전용이므로 batch 의미로 쓰지 않는다.
 _Avoid_: 배치 렌더링, 배치 처리, 벌크
 
