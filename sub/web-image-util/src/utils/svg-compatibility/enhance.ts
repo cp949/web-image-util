@@ -8,7 +8,7 @@
  */
 
 import type { SvgDimensions } from '../svg-dimensions';
-import { extractSvgDimensions, readPositiveLength } from '../svg-dimensions';
+import { extractSvgDimensions, readPositiveLength, resolveViewBoxedSize } from '../svg-dimensions';
 import { parseAndClassifySvg } from '../svg-document.internal';
 import { parseViewBoxValues } from '../svg-length.internal';
 import { addPAR, addRequiredNamespaces, modernizeSvgSyntax } from './attributes.internal';
@@ -98,8 +98,10 @@ function enhanceBrowserCompatibilityCore(svgString: string, options: SvgCompatib
   // 해석 결과까지 보는 liveGetBBox 경로가 호출 그래프에서 아예 빠져 있어 성립한다.
   // 이 중 하나라도 깨지면(예: modernizeSvgSyntax가 <use>를 실제로 해석하게 되거나
   // heuristicBBox가 <image href>를 읽게 되면) 이 동치성은 enableLiveBBox 값과 무관하게 깨진다.
-  const originalWidth = readPositiveLength(root.getAttribute('width'));
-  const originalHeight = readPositiveLength(root.getAttribute('height'));
+  const originalWidthAttr = root.getAttribute('width');
+  const originalHeightAttr = root.getAttribute('height');
+  const originalWidth = readPositiveLength(originalWidthAttr);
+  const originalHeight = readPositiveLength(originalHeightAttr);
   const originalViewBox = parseViewBoxValues(root.getAttribute('viewBox')) ?? undefined;
 
   try {
@@ -124,8 +126,7 @@ function enhanceBrowserCompatibilityCore(svgString: string, options: SvgCompatib
       if (originalViewBox) {
         // extractSvgDimensions()의 "viewBox 있음" 분기와 동일한 규칙이다.
         dimensions = {
-          width: originalWidth || originalViewBox.width,
-          height: originalHeight || originalViewBox.height,
+          ...resolveViewBoxedSize(originalWidthAttr, originalHeightAttr, originalViewBox),
           viewBox: originalViewBox,
           hasExplicitSize: Boolean(originalWidth && originalHeight),
         };

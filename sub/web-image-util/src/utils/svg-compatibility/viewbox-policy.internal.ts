@@ -6,7 +6,12 @@
  * 기존 속성 보존 → 휴리스틱/라이브 BBox 계산 → defaultSize 폴백 순서로 동작한다.
  */
 
-import { hasWhitespaceBeforeSvgLengthUnit, parseSvgLength, parseViewBoxValues } from '../svg-length.internal';
+import {
+  hasWhitespaceBeforeSvgLengthUnit,
+  parseAbsoluteSvgLength,
+  parseSvgLength,
+  parseViewBoxValues,
+} from '../svg-length.internal';
 import { computeBBox } from './bbox/compute.internal';
 import { padBBox } from './bbox/heuristic.internal';
 import { extractSizeHints, getStyleLength, sanitizeNum } from './dimensions.internal';
@@ -153,15 +158,16 @@ export function resolveEffectiveViewBox(
 }
 
 /**
- * width/height 속성이 px(또는 단위 없음) 양수이면 그 값을 돌려준다.
+ * width/height 속성이 양수 절대 길이(단위 없음, px, cm 등)이면 px 값을 돌려준다.
  *
  * @description `applyViewBoxPolicy()`는 원본 속성을 덮어쓰지 않으므로, 선언값이 있는 축은
  * viewBox 크기가 아니라 이 값이 `<img>`의 intrinsic 크기가 된다.
  */
 export function readDeclaredPxLength(attr: string | null): number | undefined {
-  const { value, unit } = parseSvgLength(attr);
-  const isPxLike = (!unit || unit === 'px') && !hasWhitespaceBeforeSvgLengthUnit(attr ?? undefined);
-  return value !== null && value > 0 && isPxLike ? value : undefined;
+  const length = parseAbsoluteSvgLength(attr);
+  if (!length || length.px <= 0) return undefined;
+  // 환산값은 Chromium의 intrinsic 크기처럼 반올림한다.
+  return length.converted ? Math.round(length.px) : length.px;
 }
 
 /** report를 넘기지 않은 호출부를 위한, 버려지는 빈 리포트를 만든다. */

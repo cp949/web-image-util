@@ -17,7 +17,9 @@
 
 ### 수정
 
-- Fixed: `viewBox` 없이 `width`/`height`를 선언한 SVG에서 `getImageDimensions()`와 `extractSvgDimensions()`가 콘텐츠 영역 크기를 돌려주던 문제를 고쳤습니다. 이제 px(또는 단위 없는) 선언값이 있는 축은 그 값을 돌려주며 출력 크기와 같습니다. 예: `width="100" height="200"`에 50×50 사각형이 든 SVG는 50×50에서 100×200으로 바뀝니다. 렌더 결과는 바뀌지 않습니다.
+- Fixed: `viewBox` 없이 `width`/`height`를 선언한 SVG에서 `getImageDimensions()`와 `extractSvgDimensions()`가 콘텐츠 영역 크기를 돌려주던 문제를 고쳤습니다. 이제 선언값이 있는 축은 그 값을 돌려주며 출력 크기와 같습니다. 예: `width="100" height="200"`에 50×50 사각형이 든 SVG는 50×50에서 100×200으로 바뀝니다. 렌더 결과는 바뀌지 않습니다.
+- Fixed: 크기 조회가 `cm`, `mm`, `Q`, `in`, `pt`, `pc` 단위를 무시하고 숫자만 읽던 문제를 고쳤습니다. px로 환산해 반올림합니다(`10cm` → 378). `%`, `em`, `ex`는 바뀌지 않았습니다.
+- Fixed: `viewBox`가 있고 `width`/`height` 중 하나만 선언한 SVG의 크기 조회가 빠진 축을 `viewBox` 값으로 채우던 문제를 고쳤습니다. 브라우저처럼 `viewBox` 비율로 정합니다(`width="200" viewBox="0 0 100 50"` → 200×100).
 
 ## [5.1.3] - 2026-11-14
 

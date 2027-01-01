@@ -112,6 +112,34 @@ describe('extractSvgDimensions()', () => {
     });
   });
 
+  describe('px가 아닌 선언 단위', () => {
+    /** 크기 속성과 viewBox를 지정한 SVG의 조회 크기를 돌려준다. */
+    const sizeOf = (attributes: string) => {
+      const { width, height } = extractSvgDimensions(
+        `<svg xmlns="http://www.w3.org/2000/svg" ${attributes}><rect width="50" height="50"/></svg>`
+      );
+      return [width, height];
+    };
+
+    it.each([
+      ['width="10cm" height="5cm"', [378, 189]],
+      ['width="10mm" height="1in"', [38, 96]],
+      ['width="100pt" height="10pc"', [133, 160]],
+      ['width="100Q" height="10CM"', [94, 378]],
+      ['width="10cm" height="5cm" viewBox="0 0 100 50"', [378, 189]],
+    ])('%s은 px로 환산해 반올림한다', (attributes, expected) => {
+      expect(sizeOf(attributes)).toEqual(expected);
+    });
+
+    it.each([
+      ['width="200" viewBox="0 0 100 50"', [200, 100]],
+      ['height="200" viewBox="0 0 100 50"', [400, 200]],
+      ['width="10cm" viewBox="0 0 100 50"', [378, 189]],
+    ])('%s은 빠진 축을 viewBox 비율로 정한다', (attributes, expected) => {
+      expect(sizeOf(attributes)).toEqual(expected);
+    });
+  });
+
   describe('잘못된 입력', () => {
     it('svg 요소가 없는 XML에서 Error를 throw한다', () => {
       expect(() => extractSvgDimensions(NOT_SVG)).toThrow('Invalid SVG');

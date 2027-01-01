@@ -24,6 +24,14 @@ describe('SVG 크기 조회 parity 브라우저 스모크', () => {
     ['width만 지정', 'width="100"'],
     ['height만 지정', 'height="200"'],
     ['크기 지정 없음', ''],
+    ['cm 단위', 'width="10cm" height="5cm"'],
+    ['mm·in 단위', 'width="10mm" height="1in"'],
+    ['pt 단위', 'width="100pt" height="50pt"'],
+    ['pc·Q 단위', 'width="10pc" height="100Q"'],
+    ['viewBox와 두 축', 'width="10cm" height="5cm" viewBox="0 0 100 50"'],
+    ['viewBox와 width만', 'width="200" viewBox="0 0 100 50"'],
+    ['viewBox와 height만', 'height="200" viewBox="0 0 100 50"'],
+    ['viewBox와 cm width만', 'width="10cm" viewBox="0 0 100 50"'],
   ])('%s: getImageDimensions()가 출력 canvas 크기와 같다', async (_name, attributes) => {
     const source = svg(attributes);
 
