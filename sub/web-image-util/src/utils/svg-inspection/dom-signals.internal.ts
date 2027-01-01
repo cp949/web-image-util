@@ -52,7 +52,8 @@ export function collectSvgDomSecuritySignals(doc: Document): SvgDomSecuritySigna
     const element = elements[i];
     if (!element) continue;
 
-    const tagName = element.tagName.toLowerCase();
+    // namespace prefix를 붙인 요소(`<s:script>`)도 같은 요소이므로 localName으로 판정한다.
+    const tagName = element.localName.toLowerCase();
     if (tagName === 'script') {
       signals.scriptElementCount += 1;
     } else if (tagName === 'foreignobject') {

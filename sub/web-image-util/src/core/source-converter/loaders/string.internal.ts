@@ -141,9 +141,10 @@ export async function convertStringToElement(
       return convertSvgToElement(svgContent, undefined, undefined, buildSvgRenderOptions(options));
     }
     case 'url':
+    // 확장자 없는 경로도 SVG를 응답할 수 있으므로 URL과 같이 응답을 확인해 sanitizer를 거친다.
+    case 'path':
       return loadImageFromUrl(source, options?.crossOrigin, options, 'remote');
     case 'dataurl':
-    case 'path':
       return loadImageFromUrl(source, options?.crossOrigin, options, 'direct');
     case 'bloburl':
       return loadBlobUrl(source, options);

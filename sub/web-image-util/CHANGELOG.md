@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+### 보안
+
+- Security: 기본 SVG 정제(`sanitizeSvgForRendering`, `svgSanitizer: 'lightweight'`)가 namespace prefix를 붙인 요소(`<s:script>`, `<s:foreignObject>`, `<s:style>`)와 `xlink`가 아닌 prefix의 XLink 참조(`x:href`)를 남기던 문제를 고쳤습니다.
+- Security: `inspectSvg()`가 prefix를 붙인 `script`·`foreignObject`를 finding으로 보고하지 않던 문제를 고쳤습니다.
+- Security: 확장자가 `.svg`가 아닌 스킴 없는 경로(`/api/icon` 등)가 SVG를 응답하면 sanitizer를 거치지 않던 문제를 고쳤습니다.
+
+### 변경
+
+- Changed: 스킴 없는 경로 입력도 URL처럼 `fetch`로 응답을 확인한 뒤 로드합니다. `maxSourceBytes`, `fetchTimeoutMs`, `abortSignal`이 경로 입력에도 적용됩니다. `fetch`가 실패하면 이전처럼 `<img>`로 직접 로드합니다.
+- Changed: `dompurify` 최소 버전을 3.5.3으로 올렸습니다.
+
 ## [5.1.3] - 2026-11-14
 
 ### 변경

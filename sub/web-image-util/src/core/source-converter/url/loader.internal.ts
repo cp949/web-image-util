@@ -120,7 +120,7 @@ export async function loadImageFromUrl(
 
     const maxBytes = options?.maxSourceBytes !== undefined ? options.maxSourceBytes : DEFAULT_MAX_SOURCE_BYTES;
 
-    // HTTP/HTTPS URL은 우선 fetch로 MIME 타입과 본문을 확인한다.
+    // HTTP/HTTPS URL과 스킴 없는 경로는 우선 fetch로 MIME 타입과 본문을 확인한다.
     if (transport === 'remote') {
       // fetch 타임아웃과 AbortSignal을 fetch 분기 안에서 생성한다.
       const timeoutMs = resolveFetchTimeoutMs(options);

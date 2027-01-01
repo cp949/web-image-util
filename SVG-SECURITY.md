@@ -50,10 +50,10 @@ await processImage(userProvidedSource, { svgSanitizer: 'strict' }).toBlob();
 
 처리:
 
-- `<script>`, `<foreignObject>`, `on*` 이벤트 핸들러 속성 제거
+- `<script>`, `<foreignObject>`, `on*` 이벤트 핸들러 속성 제거. 요소와 `href`는 namespace prefix(`<s:script>`, `x:href`)가 붙어도 같은 규칙을 적용합니다
 - DOCTYPE/ENTITY 선언 절단 (XXE 표면)
 - `href`/`xlink:href`/`src`는 내부 프래그먼트(`#id`)와 안전한 `data:image/*`만 보존 — 외부 URL, 상대·절대 경로, 미지 스킴(`vbscript:` 등), 빈 값은 제거
-- `data:image/png|jpeg|webp`는 크기 제한 안에서 보존, `data:image/svg+xml`은 nested SVG를 같은 정책으로 재정제 후 보존
+- raster `data:image/*`(목록은 아래 "embedded image 정책")는 크기 제한 안에서 보존, `data:image/svg+xml`은 nested SVG를 같은 정책으로 재정제 후 보존
 - `style`·presentation 속성(`fill`, `filter`, `mask` 등 11종)과 `<style>` 본문의 CSS 정제 — 내부 참조가 아닌 `url(...)`은 `none` 치환, `@import`/`expression()`/`image-set()`/`-moz-binding`은 값 단위 폐기, CSS escape/문자 참조 우회 패턴 처리(아래 "CSS escape 우회 처리" 참조)
 - `attributeName`으로 `href`를 타겟팅하는 `<animate>`/`<set>` 제거 (좌표 애니메이션 등 일반 animate/set은 보존)
 - 원본/정제 후 SVG 크기 제한, 브라우저 호환성 보정 유지
@@ -109,9 +109,9 @@ SVG 본문 안의 `<image>`/`<use>`가 `data:` URL로 raster 또는 nested SVG�
 
 | `data:` MIME | 처리 |
 | --- | --- |
-| `data:image/png`, `data:image/jpeg`, `data:image/webp` | 크기 제한 안에서 보존 |
-| `data:image/svg+xml` | nested SVG를 같은 정책으로 재귀 정제 후 보존 |
-| 그 외 raster MIME (`gif`, `bmp` 등), 비이미지 `data:` | 제거 |
+| `data:image/png`, `jpeg`, `jpg`, `webp`, `gif`, `bmp`, `avif`, `x-icon`, `vnd.microsoft.icon` | 참조 1개당 디코딩 2MiB 이하면 보존 |
+| `data:image/svg+xml` | 디코딩 2MiB 이하, 중첩 5단계까지 같은 정책으로 재귀 정제 후 보존. 초과하면 제거 |
+| 그 외 이미지 MIME(`tiff`, `heic` 등), 비이미지 `data:` | 제거 |
 
 nested SVG 재정제에서 byte cap 초과 또는 parse 실패가 발생하면 nested SVG가 제거되며, 정제 후 외부 참조가 남으면 입력 전체가 `INVALID_SOURCE`로 차단됩니다. Fabric.js, Illustrator, Figma export 같은 정상 사용 사례를 깨지 않으려는 정책입니다.
 
@@ -134,7 +134,7 @@ nested SVG 재정제에서 byte cap 초과 또는 parse 실패가 발생하면 n
 - **`inspectSvg(svg)`**: SVG 문자열을 부수효과 없이 진단.
 - **`inspectSvgSanitization(svg, mode)`**: 정책 적용 시 어떤 stage가 발동(또는 발동할)했는지 진단. `lightweight`/`strict`는 실제 실행, `skip`은 lightweight 시뮬레이션 결과를 `potentialStages`로 노출합니다. 보고서에는 SVG 원문, Data URL payload, 외부 URL 원본을 담지 않고 `samples`는 tagName/attrName/고정 토큰/MIME만 stage당 최대 3개, 항목당 32자 이내로 노출합니다. strict 실행 실패는 throw 대신 `impact.status === 'failed'` + `failure.code`로 보고됩니다. `@cp949/web-image-util/svg-sanitizer`에서 import합니다.
 
-`inspectSvg()`와 `inspectSvgSanitization()`은 happy-dom과 실제 브라우저의 DOM 파싱 차이가 `report.environment` 필드(`'happy-dom'` 또는 `'browser'`)에 드러납니다.
+`inspectSvg()`와 `inspectSvgSanitization()`은 happy-dom과 실제 브라우저의 DOM 파싱 차이가 `report.environment` 필드(`'browser'`, `'happy-dom'`, `'node'`, `'unknown'`)에 드러납니다.
 
 ### 진단 API의 판정 기준 차이
 
@@ -167,6 +167,7 @@ nested SVG 재정제에서 byte cap 초과 또는 parse 실패가 발생하면 n
 | Blob/File | 크기 상한을 먼저 검사합니다. 정규화한 MIME과 파일명 확장자를 독립 facts로 수집하고 내부 변환은 어느 한쪽이 SVG이면 SVG 경로를 탑니다. MIME이 비었거나 octet-stream·text/plain·XML 계열이면 첫 4KB를 스니핑합니다. 공개 소스 판정 API의 MIME 우선 계약은 유지됩니다. |
 | Blob URL | fetch한 Blob에 직접 Blob/File과 같은 메타데이터·스니핑 정책을 적용해 SVG를 확인한 뒤 적용 |
 | ArrayBuffer/Uint8Array | 텍스트로 해석 가능한 SVG이면 적용 |
+| 확장자가 `.svg`가 아닌 URL·경로(`/api/icon` 등) | fetch한 응답이 SVG/XML MIME이면 위 원격 SVG와 같게 적용합니다. **fetch 자체가 실패하면(CORS 차단, `file://` 등) `<img>` 직접 로드로 폴백하며 sanitizer를 거치지 않습니다.** `.svg` URL·경로는 폴백 없이 차단합니다 |
 
 ## 일반 SVG 보안 요구사항과 현재 상태
 
@@ -183,7 +184,8 @@ nested SVG 재정제에서 byte cap 초과 또는 parse 실패가 발생하면 n
 | 입력 파일 크기 제한 | 제공 |
 | 정제 후 노드 개수 제한 | `strict` 제공 |
 | 메타데이터 제거 | `@cp949/web-image-util/svg-sanitizer`의 `removeMetadata: true` 제공 |
-| 중첩 깊이, `viewBox`/좌표 상한, ID 충돌 방지 prefix | 향후 후보 |
+| 중첩 깊이, `viewBox`/좌표 상한 | 향후 후보 |
+| ID 충돌 방지 prefix | `prefixSvgIds()` 제공(sanitizer와 별도 호출) |
 | SMIL 무한 애니메이션, `<use>`/`<filter>`/`<pattern>` 순환 참조 감지 | href 타겟팅 `<animate>`/`<set>` 제거는 제공, 그 외 미제공 |
 | 접근성 속성 자동 보정, SVGO 최적화 | 미제공 |
 | CSP 헤더, `<img>`/Shadow DOM/iframe sandbox 격리 정책 | 라이브러리 범위 밖 |
@@ -197,7 +199,6 @@ nested SVG 재정제에서 byte cap 초과 또는 parse 실패가 발생하면 n
 | --- | --- |
 | 중첩 깊이 제한 | `sanitizeSvgStrict()` 옵션 |
 | 거대한 `viewBox`/좌표값 제한 | `sanitizeSvgStrict()` 옵션 |
-| ID 충돌 방지 prefix | `prefixSvgIds(svg, prefix)` 같은 별도 유틸리티 |
 | 에디터 메타데이터 확장 제거 | `removeMetadata` 확장 옵션으로 `sodipodi:*`, `inkscape:*`, `dc:*` 제거 |
 
 ## CSS escape 우회 처리
@@ -216,7 +217,7 @@ nested SVG 재정제에서 byte cap 초과 또는 parse 실패가 발생하면 n
 | data URL 콜론 escape | `url(data\3a image/png;base64,...)` | `url(data:...)` |
 | 이중 백슬래시 | `url(\\68\\74...)` | `url(\h\t...)` — 외부 URL이 아님 |
 
-이중 백슬래시는 CSS 파서가 `\h\t...`로 해석해 실제 외부 URL이 되지 않으므로 sanitizer 차단 대상이 아닙니다. 회귀 테스트는 `sub/web-image-util/tests/security/svg-css-escape-bypass.test.ts`에 있습니다.
+이중 백슬래시는 CSS 파서가 `\h\t...`로 해석해 실제 외부 URL이 되지 않습니다. 다만 `url(...)`은 `#fragment`만 보존하는 allowlist이므로 이 값도 제거됩니다. 회귀 테스트는 `sub/web-image-util/tests/security/svg-css-escape-bypass.test.ts`에 있습니다.
 
 ## 보안 권장사항
 

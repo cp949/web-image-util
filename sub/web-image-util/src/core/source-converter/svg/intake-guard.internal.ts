@@ -11,7 +11,12 @@
 
 import { ImageProcessError } from '../../../types';
 import { getCssPolicyValueVariants, visitCssUrlValues } from '../../../utils/svg-policy-utils.internal';
-import { buildAttributeValuePatterns, SVG_START_TAG_PATTERN } from '../../../utils/svg-raw-tag-scan.internal';
+import {
+  buildAttributeValuePatterns,
+  REFERENCE_ATTRIBUTE_NAME_SOURCES,
+  SVG_START_TAG_PATTERN,
+  XML_PREFIX_SOURCE,
+} from '../../../utils/svg-raw-tag-scan.internal';
 import { CSS_URL_PRESENTATION_ATTRIBUTES, classifyUriRef } from '../../../utils/svg-threat-policy.internal';
 
 /**
@@ -20,7 +25,10 @@ import { CSS_URL_PRESENTATION_ATTRIBUTES, classifyUriRef } from '../../../utils/
  * 태그 순회와 속성값 추출 자체는 lightweight 엔진과 공유하는
  * `svg-raw-tag-scan.internal`이 단일 소유한다.
  */
-const REF_ATTRIBUTE_PATTERNS = buildAttributeValuePatterns(['(?:xlink:)?href', 'src']);
+const REF_ATTRIBUTE_PATTERNS = buildAttributeValuePatterns(REFERENCE_ATTRIBUTE_NAME_SOURCES);
+
+/** namespace prefix 유무와 무관하게 `<script`를 찾는 패턴. */
+const SCRIPT_TAG_PATTERN = new RegExp(`<${XML_PREFIX_SOURCE}script`, 'i');
 
 /**
  * presentation 속성(`fill`, `filter`, `mask` 등 11종)을 찾아내는 정규식 3종.
@@ -88,10 +96,8 @@ function throwUnsafeSvg(reason: SvgUnsafeReason): never {
  * @throws {ImageProcessError} 위험한 콘텐츠 발견 시
  */
 export function assertSafeSvgContent(svgString: string): void {
-  const lower = svgString.toLowerCase();
-
   // 1. <script 태그 차단
-  if (lower.includes('<script')) {
+  if (SCRIPT_TAG_PATTERN.test(svgString)) {
     throwUnsafeSvg('script-tag');
   }
 
@@ -193,11 +199,11 @@ export function assertSafeSvgContent(svgString: string): void {
   }
 
   // <style> 태그 내부 콘텐츠의 url() 추출
-  const styleTagPattern = /<style[^>]*>([\s\S]*?)<\/style>/gi;
+  const styleTagPattern = new RegExp(`<(${XML_PREFIX_SOURCE})style\\b[^>]*>([\\s\\S]*?)<\\/\\1style\\s*>`, 'gi');
   let styleTagMatch: RegExpExecArray | null;
   styleTagMatch = styleTagPattern.exec(svgString);
   while (styleTagMatch !== null) {
-    const styleContent = styleTagMatch[1];
+    const styleContent = styleTagMatch[2];
     if (hasDangerousUrlRef(styleContent)) {
       throwUnsafeSvg('style-tag-url');
     }

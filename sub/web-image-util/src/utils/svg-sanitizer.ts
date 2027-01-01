@@ -24,7 +24,12 @@
  */
 
 import { decodeHtmlEntities } from './svg-policy-utils.internal';
-import { buildAttributeValuePatterns, SVG_START_TAG_PATTERN } from './svg-raw-tag-scan.internal';
+import {
+  buildAttributeValuePatterns,
+  REFERENCE_ATTRIBUTE_NAME_SOURCES,
+  SVG_START_TAG_PATTERN,
+  XML_PREFIX_SOURCE,
+} from './svg-raw-tag-scan.internal';
 import {
   CSS_URL_PRESENTATION_ATTRIBUTES,
   HREF_TARGETING_ANIMATION_ELEMENT_NAMES,
@@ -67,7 +72,7 @@ const {
   doubleQuoted: HREF_ATTR_DOUBLE_QUOTE_PATTERN,
   singleQuoted: HREF_ATTR_SINGLE_QUOTE_PATTERN,
   unquoted: HREF_ATTR_UNQUOTED_PATTERN,
-} = buildAttributeValuePatterns(['(?:xlink:)?href', 'src']);
+} = buildAttributeValuePatterns(REFERENCE_ATTRIBUTE_NAME_SOURCES);
 
 /**
  * raw 텍스트 매체용 CSS 정제 — HTML 엔티티 가드를 씌운 위협 정책 정제.
@@ -109,9 +114,19 @@ function sanitizeCssAttribute(attrName: string, cssValue: string, quote: '"' | "
  * `attributeName` 값 판정(`isHrefTargetingAttributeValue`)으로 결정한다.
  */
 const HREF_TARGETING_ANIMATION_PATTERN = new RegExp(
-  `<(${HREF_TARGETING_ANIMATION_ELEMENT_NAMES.join('|')})\\b((?:[^"'<>]|"[^"]*"|'[^']*')*)(?:\\/>|>[\\s\\S]*?<\\/\\1\\s*>)`,
+  `<(${XML_PREFIX_SOURCE}(?:${HREF_TARGETING_ANIMATION_ELEMENT_NAMES.join('|')}))\\b((?:[^"'<>]|"[^"]*"|'[^']*')*)(?:\\/>|>[\\s\\S]*?<\\/\\1\\s*>)`,
   'gi'
 );
+
+/** namespace prefix 유무와 무관하게 `<script>`·`<foreignObject>`·`<style>`을 찾는 패턴. */
+const SELF_CLOSING_SCRIPT_PATTERN = new RegExp(`<${XML_PREFIX_SOURCE}script\\b[^>]*\\/>`, 'gi');
+const SCRIPT_BLOCK_PATTERN = new RegExp(`<(${XML_PREFIX_SOURCE})script\\b[\\s\\S]*?<\\/\\1script\\s*>`, 'gi');
+const FOREIGN_OBJECT_BLOCK_PATTERN = new RegExp(
+  `<(${XML_PREFIX_SOURCE})foreignObject\\b[\\s\\S]*?<\\/\\1foreignObject\\s*>`,
+  'gi'
+);
+const SELF_CLOSING_FOREIGN_OBJECT_PATTERN = new RegExp(`<${XML_PREFIX_SOURCE}foreignObject\\b[^>]*\\/>`, 'gi');
+const STYLE_BLOCK_PATTERN = new RegExp(`(<(${XML_PREFIX_SOURCE})style\\b[^>]*>)([\\s\\S]*?)(<\\/\\2style\\s*>)`, 'gi');
 
 /**
  * SVG 문자열에서 위험 요소와 속성을 제거하는 경량 방어층(lightweight safety guard).
@@ -144,18 +159,18 @@ export function sanitizeSvgForRendering(svgString: string, depth = 0): string {
 
   // 1. <script> 요소 제거 — 자가 닫힘(`<script ... />`)과 블록 형태(`<script>...</script>`) 모두 처리한다
   // 자가 닫힘 먼저 제거해야 블록 패턴의 오탐을 줄일 수 있다
-  result = result.replace(/<script\b[^>]*\/>/gi, '');
-  result = result.replace(/<script\b[\s\S]*?<\/script\s*>/gi, '');
+  result = result.replace(SELF_CLOSING_SCRIPT_PATTERN, '');
+  result = result.replace(SCRIPT_BLOCK_PATTERN, '');
 
   // 2. <foreignObject> 요소 제거 — 중첩 HTML 삽입 벡터를 제거한다
   // 중첩된 foreignObject를 모두 제거하기 위해 반복 적용한다
   let prev: string;
   do {
     prev = result;
-    result = result.replace(/<foreignObject\b[\s\S]*?<\/foreignObject\s*>/gi, '');
+    result = result.replace(FOREIGN_OBJECT_BLOCK_PATTERN, '');
   } while (result !== prev);
   // 자가 닫힘 foreignObject도 처리한다
-  result = result.replace(/<foreignObject\b[^>]*\/>/gi, '');
+  result = result.replace(SELF_CLOSING_FOREIGN_OBJECT_PATTERN, '');
 
   // 2.5 attributeName으로 href를 타겟팅하는 animate/set 요소를 제거한다 — URI 정책 우회 차단.
   // 좌표 애니메이션 등 일반 animate/set은 보존한다.
@@ -200,12 +215,9 @@ export function sanitizeSvgForRendering(svgString: string, depth = 0): string {
   });
 
   // 6. <style> 블록 본문을 위협 정책으로 정제한다
-  result = result.replace(
-    /(<style\b[^>]*>)([\s\S]*?)(<\/style\s*>)/gi,
-    (_match, open: string, body: string, close: string) => {
-      return `${open}${sanitizeRawCssText(body)}${close}`;
-    }
-  );
+  result = result.replace(STYLE_BLOCK_PATTERN, (_match, open: string, _prefix: string, body: string, close: string) => {
+    return `${open}${sanitizeRawCssText(body)}${close}`;
+  });
 
   return result;
 }

@@ -14,9 +14,22 @@
  */
 
 /**
- * 따옴표 안의 `>` 문자를 태그 종료로 오인하지 않도록 SVG 시작 태그를 순회하는 패턴이다.
+ * 선택적 namespace prefix(`s:`)를 나타내는 정규식 조각이다.
+ *
+ * XML 이름은 `_`, `.`, 비ASCII 문자를 허용하고 prefix 문자열은 문서가 임의로 정한다.
+ * 특정 prefix만 나열하면 우회되므로 구분 문자를 제외한 전부를 받는다.
  */
-export const SVG_START_TAG_PATTERN = /<([a-z][a-z0-9:-]*)(\b(?:[^"'<>]|"[^"]*"|'[^']*')*)(\/?)>/gi;
+export const XML_PREFIX_SOURCE = `(?:[^\\s<>/"'=:!?]+:)?`;
+
+/**
+ * 따옴표 안의 `>` 문자를 태그 종료로 오인하지 않도록 SVG 시작 태그를 순회하는 패턴이다.
+ *
+ * 태그 이름 뒤의 lookahead를 빼면 닫히지 않은 긴 이름에서 backtracking이 O(n²)가 된다.
+ */
+export const SVG_START_TAG_PATTERN = /<([^\s<>/"'=!?-][^\s<>/"'=]*)(?=[\s/>])((?:[^"'<>]|"[^"]*"|'[^']*')*)(\/?)>/g;
+
+/** href(임의 prefix의 XLink 포함)·src 참조 속성 이름의 정규식 조각이다. */
+export const REFERENCE_ATTRIBUTE_NAME_SOURCES: readonly string[] = [`${XML_PREFIX_SOURCE}href`, 'src'];
 
 /** 속성 이름 집합을 따옴표 방식별로 찾아내는 정규식 3종. */
 export interface AttributeValuePatterns {
