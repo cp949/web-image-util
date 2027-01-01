@@ -15,6 +15,10 @@
 - Changed: 스킴 없는 경로 입력도 URL처럼 `fetch`로 응답을 확인한 뒤 로드합니다. `maxSourceBytes`, `fetchTimeoutMs`, `abortSignal`이 경로 입력에도 적용됩니다. `fetch`가 실패하면 이전처럼 `<img>`로 직접 로드합니다.
 - Changed: `dompurify` 최소 버전을 3.5.3으로 올렸습니다.
 
+### 수정
+
+- Fixed: `viewBox` 없이 `width`/`height`를 선언한 SVG에서 `getImageDimensions()`와 `extractSvgDimensions()`가 콘텐츠 영역 크기를 돌려주던 문제를 고쳤습니다. 이제 px(또는 단위 없는) 선언값이 있는 축은 그 값을 돌려주며 출력 크기와 같습니다. 예: `width="100" height="200"`에 50×50 사각형이 든 SVG는 50×50에서 100×200으로 바뀝니다. 렌더 결과는 바뀌지 않습니다.
+
 ## [5.1.3] - 2026-11-14
 
 ### 변경

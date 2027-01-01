@@ -449,14 +449,14 @@ describe('convertStringToElement — string.ts fetch 분기', () => {
 });
 
 describe('convertSvgToElement — svg/loader.ts 분기', () => {
-  it('viewBox 없는 SVG는 콘텐츠 BBox를 렌더 크기로 사용한다', async () => {
+  it('viewBox 없는 SVG는 선언된 width/height를 렌더 크기로 사용한다', async () => {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="200"><rect width="50" height="50"/></svg>';
     const { convertSvgToElement } = await import('../../../src/core/source-converter/svg/loader.internal');
     stubImgCreation('error');
 
     await expect(convertSvgToElement(svg, undefined, undefined, { quality: 'high' })).rejects.toMatchObject({
       code: 'SOURCE_LOAD_FAILED',
-      message: expect.stringContaining('size 50x50'),
+      message: expect.stringContaining('size 100x200'),
     });
   });
 

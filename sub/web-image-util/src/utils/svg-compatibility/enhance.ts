@@ -19,7 +19,7 @@ import {
   type SvgCompatibilityOptions,
   type SvgCompatibilityReport,
 } from './options';
-import { applyViewBoxPolicy } from './viewbox-policy.internal';
+import { applyViewBoxPolicy, readDeclaredPxLength } from './viewbox-policy.internal';
 
 /** enhanceBrowserCompatibilityCore()의 반환 형태다. */
 interface EnhanceCoreResult {
@@ -132,9 +132,10 @@ function enhanceBrowserCompatibilityCore(svgString: string, options: SvgCompatib
       } else if (resolvedBox) {
         // extractSvgDimensions()의 "viewBox 없음" 분기와 동일한 규칙이다.
         // resolvedBox는 applyViewBoxPolicy()가 실제로 DOM에 적용한(0/음수 보정까지 끝난) 값이다.
+        // 보강 뒤의 루트 속성은 원본 선언값이거나 주입된 viewBox 크기이므로 그대로 읽는다.
         dimensions = {
-          width: resolvedBox.width,
-          height: resolvedBox.height,
+          width: readDeclaredPxLength(root.getAttribute('width')) ?? resolvedBox.width,
+          height: readDeclaredPxLength(root.getAttribute('height')) ?? resolvedBox.height,
           hasExplicitSize: Boolean(originalWidth && originalHeight),
         };
       }

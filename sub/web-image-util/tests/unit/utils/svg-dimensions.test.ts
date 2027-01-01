@@ -88,15 +88,15 @@ describe('extractSvgDimensions()', () => {
   });
 
   describe('width/height는 있지만 viewBox가 없고 콘텐츠 BBox가 다른 경우', () => {
-    // 렌더 경로(enhanceSvgForBrowser)는 fit-content 모드에서 콘텐츠 BBox를 우선하므로
-    // 크기 조회 결과도 명시된 width/height가 아니라 실제 렌더되는 BBox와 일치해야 한다.
+    // 렌더 경로(enhanceSvgForBrowser)는 선언된 width/height를 덮어쓰지 않으므로
+    // 크기 조회 결과도 콘텐츠 BBox가 아니라 선언값이어야 한다.
     const SVG_SIZE_MISMATCHES_CONTENT =
       '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="200"><rect x="0" y="0" width="50" height="50" /></svg>';
 
-    it('명시된 width/height 대신 콘텐츠 BBox를 유효 크기로 사용한다', () => {
+    it('콘텐츠 BBox 대신 선언된 width/height를 유효 크기로 사용한다', () => {
       const result = extractSvgDimensions(SVG_SIZE_MISMATCHES_CONTENT);
-      expect(result.width).toBe(50);
-      expect(result.height).toBe(50);
+      expect(result.width).toBe(100);
+      expect(result.height).toBe(200);
     });
 
     it('hasExplicitSize는 양수 width/height 단서가 모두 있으므로 true다', () => {
@@ -104,11 +104,11 @@ describe('extractSvgDimensions()', () => {
       expect(result.hasExplicitSize).toBe(true);
     });
 
-    it('콘텐츠 BBox의 한 축이 0이면 렌더 경로와 같이 그 축을 defaultSize로 보정한다', () => {
+    it('선언값이 0인 축의 콘텐츠 BBox도 0이면 그 축을 defaultSize로 보정한다', () => {
       const svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="200"><line x1="0" y1="0" x2="0" y2="50"/></svg>';
+        '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="200"><line x1="0" y1="0" x2="0" y2="50"/></svg>';
 
-      expect(extractSvgDimensions(svg)).toMatchObject({ width: 512, height: 50 });
+      expect(extractSvgDimensions(svg)).toMatchObject({ width: 512, height: 200 });
     });
   });
 

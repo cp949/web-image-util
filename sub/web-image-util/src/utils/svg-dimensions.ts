@@ -4,7 +4,7 @@
  */
 
 import { SVG_RENDERING_OPTIONS } from './svg-compatibility/options';
-import { resolveEffectiveViewBox } from './svg-compatibility/viewbox-policy.internal';
+import { readDeclaredPxLength, resolveEffectiveViewBox } from './svg-compatibility/viewbox-policy.internal';
 import { parseAndClassifySvg } from './svg-document.internal';
 import { parseSvgLength, parseViewBoxValues } from './svg-length.internal';
 
@@ -57,15 +57,17 @@ export function extractSvgDimensions(svgString: string): SvgDimensions {
     };
   }
 
-  // viewBox가 없으면 렌더 경로(enhanceSvgForBrowser → applyViewBoxPolicy)와 동일한
-  // fit-content 정책으로 유효 크기를 산출한다. 명시된 width/height보다 콘텐츠 BBox를
-  // 우선하는 것까지 포함해 렌더 결과와 크기 조회 결과의 divergence를 없앤다.
+  // viewBox가 없으면 렌더 경로(enhanceSvgForBrowser → applyViewBoxPolicy)가 만드는 출력 크기를 산출한다.
+  // 렌더 경로는 선언된 width/height를 그대로 두고 viewBox만 fit-content로 추가하므로,
+  // 선언값이 있는 축은 선언값이, 없는 축은 viewBox 크기가 출력 크기다.
   const effective = resolveEffectiveViewBox(svgElement, EFFECTIVE_SIZE_OPTS, undefined, svgString);
+  const declaredWidth = readDeclaredPxLength(svgElement.getAttribute('width'));
+  const declaredHeight = readDeclaredPxLength(svgElement.getAttribute('height'));
 
   return {
     // applyViewBoxPolicy()도 0/음수 축을 같은 defaultSize로 보정한다.
-    width: effective.width > 0 ? effective.width : EFFECTIVE_SIZE_OPTS.defaultSize.width,
-    height: effective.height > 0 ? effective.height : EFFECTIVE_SIZE_OPTS.defaultSize.height,
+    width: declaredWidth ?? (effective.width > 0 ? effective.width : EFFECTIVE_SIZE_OPTS.defaultSize.width),
+    height: declaredHeight ?? (effective.height > 0 ? effective.height : EFFECTIVE_SIZE_OPTS.defaultSize.height),
     hasExplicitSize: Boolean(width && height),
   };
 }

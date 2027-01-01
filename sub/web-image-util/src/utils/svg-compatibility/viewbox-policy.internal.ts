@@ -152,6 +152,18 @@ export function resolveEffectiveViewBox(
   return { minX: 0, minY: 0, width: opts.defaultSize.width, height: opts.defaultSize.height };
 }
 
+/**
+ * width/height 속성이 px(또는 단위 없음) 양수이면 그 값을 돌려준다.
+ *
+ * @description `applyViewBoxPolicy()`는 원본 속성을 덮어쓰지 않으므로, 선언값이 있는 축은
+ * viewBox 크기가 아니라 이 값이 `<img>`의 intrinsic 크기가 된다.
+ */
+export function readDeclaredPxLength(attr: string | null): number | undefined {
+  const { value, unit } = parseSvgLength(attr);
+  const isPxLike = (!unit || unit === 'px') && !hasWhitespaceBeforeSvgLengthUnit(attr ?? undefined);
+  return value !== null && value > 0 && isPxLike ? value : undefined;
+}
+
 /** report를 넘기지 않은 호출부를 위한, 버려지는 빈 리포트를 만든다. */
 function createThrowawayReport(): SvgCompatibilityReport {
   return {
