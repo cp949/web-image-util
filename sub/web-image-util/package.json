@@ -1,6 +1,6 @@
 {
   "name": "@cp949/web-image-util",
-  "version": "5.1.3",
+  "version": "5.2.0",
   "description": "simple web image utils",
   "type": "module",
   "main": "./dist/index.js",
