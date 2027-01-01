@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [5.2.0] - 2027-01-02
+
 ### 보안
 
 - Security: 기본 SVG 정제(`sanitizeSvgForRendering`, `svgSanitizer: 'lightweight'`)가 namespace prefix를 붙인 요소(`<s:script>`, `<s:foreignObject>`, `<s:style>`)와 `xlink`가 아닌 prefix의 XLink 참조(`x:href`)를 남기던 문제를 고쳤습니다.
@@ -17,6 +19,7 @@
 
 ### 수정
 
+- Fixed: 이미지 디코딩 시 `crossOrigin` 옵션을 `img.crossOrigin` 대입 대신 `crossorigin` 속성으로 직접 설정합니다.
 - Fixed: `viewBox` 없이 `width`/`height`를 선언한 SVG에서 `getImageDimensions()`와 `extractSvgDimensions()`가 콘텐츠 영역 크기를 돌려주던 문제를 고쳤습니다. 이제 선언값이 있는 축은 그 값을 돌려주며 출력 크기와 같습니다. 예: `width="100" height="200"`에 50×50 사각형이 든 SVG는 50×50에서 100×200으로 바뀝니다. 렌더 결과는 바뀌지 않습니다.
 - Fixed: 크기 조회가 `cm`, `mm`, `Q`, `in`, `pt`, `pc` 단위를 무시하고 숫자만 읽던 문제를 고쳤습니다. px로 환산해 반올림합니다(`10cm` → 378). `%`, `em`, `ex`는 바뀌지 않았습니다.
 - Fixed: `viewBox`가 있고 `width`/`height` 중 하나만 선언한 SVG의 크기 조회가 빠진 축을 `viewBox` 값으로 채우던 문제를 고쳤습니다. 브라우저처럼 `viewBox` 비율로 정합니다(`width="200" viewBox="0 0 100 50"` → 200×100).
