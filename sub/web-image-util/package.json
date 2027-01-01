@@ -41,7 +41,7 @@
     "check:browser-compat": "node scripts/check-browser-compat.mjs"
   },
   "dependencies": {
-    "dompurify": "^3.5.2"
+    "dompurify": "^3.5.3"
   },
   "devDependencies": {
     "@napi-rs/canvas": "^1.2.1",
@@ -51,15 +51,15 @@
     "@vitest/browser": "^5.1.2",
     "@vitest/browser-playwright": "^5.1.2",
     "@vitest/coverage-v8": "^5.1.2",
-    "es-check": "^9.9.2",
+    "es-check": "^9.10.0",
     "jest-image-snapshot": "^6.5.2",
     "jsdom": "^31.3.0",
-    "oxc-parser": "0.164.0",
+    "oxc-parser": "0.165.1",
     "playwright": "^1.66.1",
     "ts-node": "^10.9.2",
     "tsdown": "0.23.13",
     "tslib": "^2.9.1",
-    "tsx": "^4.23.16",
+    "tsx": "^4.23.18",
     "typescript": "^7.1.2",
     "vite": "8.4.6",
     "vitest": "^5.1.2"

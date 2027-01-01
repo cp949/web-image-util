@@ -12,16 +12,14 @@
  * @returns 공백이 정리된 SVG 문자열
  */
 export function cleanupWhitespace(svgString: string): string {
-  return (
-    svgString
-      // 태그 사이 공백 제거.
-      .replace(/>\s+</g, '><')
-      // 연속 공백을 동일 종류의 공백 1개로 축약(속성 값 내부 제외).
-      .replace(/(\s)\s+/g, '$1')
-      // 속성 = 양쪽 공백 제거.
-      .replace(/\s*=\s*/g, '=')
-      // 속성 사이는 단일 공백으로.
-      .replace(/"\s+([a-zA-Z-])/g, '" $1')
-      .trim()
-  );
+  return svgString
+    // 태그 사이 공백 제거.
+    .replace(/>\s+</g, '><')
+    // 연속 공백을 동일 종류의 공백 1개로 축약(속성 값 내부 제외).
+    .replace(/(\s)\s+/g, '$1')
+    // 속성 = 양쪽 공백 제거.
+    .replace(/\s*=\s*/g, '=')
+    // 속성 사이는 단일 공백으로.
+    .replace(/"\s+([a-zA-Z-])/g, '" $1')
+    .trim();
 }
